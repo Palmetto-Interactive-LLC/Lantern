@@ -51,7 +51,7 @@ Orchestrator worktree is not removed because it uses the repo root.
 git worktree list
 git worktree prune
 git branch -D myproject-ai-1
-rm -rf .claude/worktrees/myproject-1
+rm -rf .lantern/worktrees/myproject-1
 ```
 
 Then mark the local projection stopped manually if needed:

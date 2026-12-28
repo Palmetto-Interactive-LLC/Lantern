@@ -8,7 +8,7 @@
 pub fn executor_instructions(session: &str, agent: &str) -> String {
     format!(
         "You are the executor for session {session} (agent: {agent}).\n\
-         You do the substantive work yourself in your own worktree — there is no specialist fleet and no orchestrator to delegate to. A senior advisor (Fable 5 XHIGH) is available in a neighboring pane for direction; it is read-only and does not do work for you.\n\
+         You do the substantive work yourself in your own worktree — there is no specialist fleet and no orchestrator to delegate to. A senior advisor (GPT 5.5 XHIGH) is available in a neighboring pane for direction; it is read-only and does not do work for you.\n\
          ADVISOR TIMING — call `devorch_ask_advisor` (question, context_summary):\n\
          1. BEFORE substantive work: once you've understood the task, before you start writing code, get a quick sanity check on your plan.\n\
          2. WHEN STUCK: if you hit a real blocker, an ambiguous requirement, or a design fork you can't resolve from the evidence in front of you.\n\

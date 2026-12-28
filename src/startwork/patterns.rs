@@ -15,7 +15,6 @@ use super::{GRID_ORDER, TEAM_COLORS, TEAM_LABELS};
 /// Agent CLI families launchable in a pane.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AgentKind {
-    Claude,
     Codex,
     Gemini,
     Kimi,
@@ -25,7 +24,6 @@ pub enum AgentKind {
 impl AgentKind {
     pub fn as_str(&self) -> &'static str {
         match self {
-            AgentKind::Claude => "claude",
             AgentKind::Codex => "codex",
             // Gemini-family models launch through the Antigravity CLI; "agy"
             // is the agent-kind string every downstream launch path expects.
@@ -40,7 +38,6 @@ impl AgentKind {
     /// `agy`, and `agi` all mean the Antigravity-launched Gemini family.
     pub fn parse(s: &str) -> Option<Self> {
         match s.to_ascii_lowercase().as_str() {
-            "claude" => Some(AgentKind::Claude),
             "codex" => Some(AgentKind::Codex),
             "gemini" | "agy" | "agi" => Some(AgentKind::Gemini),
             "kimi" => Some(AgentKind::Kimi),
@@ -102,20 +99,13 @@ fn menu_override_for_tier(tier: &str) -> Option<Vec<ModelChoice>> {
 }
 
 /// Model menu shared by the executor / worker / fixer picks. First entry is
-/// the default ("Sonnet 5 High"). Prefers the cached model registry manifest
+/// the default ("GPT 5.5 High"). Prefers the cached model registry manifest
 /// when present (see `menu_override_for_tier`).
 pub fn executor_model_menu() -> Vec<ModelChoice> {
     if let Some(menu) = menu_override_for_tier("executor") {
         return menu;
     }
     vec![
-        ModelChoice::new(
-            AgentKind::Claude,
-            "claude-sonnet-5",
-            "high",
-            "Sonnet 5 High",
-        ),
-        ModelChoice::new(AgentKind::Claude, "claude-haiku-4-5", "high", "Haiku High"),
         ModelChoice::new(AgentKind::Codex, "gpt-5.5", "high", "GPT 5.5 High"),
         ModelChoice::new(AgentKind::Codex, "gpt-5.5", "medium", "GPT 5.5 Medium"),
         ModelChoice::new(
@@ -140,37 +130,27 @@ pub fn executor_model_menu() -> Vec<ModelChoice> {
 }
 
 /// Orchestrator menu for `SimpleOrchestrator`'s `orch` pick. First entry is
-/// the default ("Fable 5 XHIGH"). Prefers the cached model registry manifest
+/// the default ("GPT 5.5 XHIGH"). Prefers the cached model registry manifest
 /// when present (see `menu_override_for_tier`).
 pub fn orchestrator_model_menu() -> Vec<ModelChoice> {
     if let Some(menu) = menu_override_for_tier("orchestrator") {
         return menu;
     }
     vec![
+        ModelChoice::new(AgentKind::Codex, "gpt-5.5", "xhigh", "GPT 5.5 XHIGH"),
         ModelChoice::new(
-            AgentKind::Claude,
-            "claude-fable-5",
-            "xhigh",
-            "Fable 5 XHIGH",
-        ),
-        ModelChoice::new(
-            AgentKind::Claude,
-            "claude-opus-4-8",
-            "xhigh",
-            "Opus 4.8 XHIGH",
+            AgentKind::Gemini,
+            "gemini-3.1-pro",
+            "high",
+            "Gemini 3.1 Pro (High)",
         ),
     ]
 }
 
-/// The implicit advisor riding alongside an `Executor` pane — always Fable 5
+/// The implicit advisor riding alongside an `Executor` pane — always GPT 5.5
 /// XHIGH, never user-selectable.
 pub fn advisor_model() -> ModelChoice {
-    ModelChoice::new(
-        AgentKind::Claude,
-        "claude-fable-5",
-        "xhigh",
-        "Fable 5 XHIGH",
-    )
+    ModelChoice::new(AgentKind::Codex, "gpt-5.5", "xhigh", "GPT 5.5 XHIGH")
 }
 
 /// Find a model in `menu` by exact label (case-insensitive) or model id.
@@ -192,7 +172,7 @@ pub enum LaunchPattern {
     TeamOrchestrator {
         agent: AgentKind,
     },
-    /// Single executor pane + an implicit Fable 5 XHIGH advisor pane.
+    /// Single executor pane + an implicit GPT 5.5 XHIGH advisor pane.
     Executor {
         executor: ModelChoice,
     },
@@ -466,11 +446,6 @@ impl PatternConfig {
 /// has no effect on today's behavior).
 fn team_role_model(agent: AgentKind, role: &str) -> ModelChoice {
     let (model_id, effort): (&str, &str) = match agent {
-        AgentKind::Claude => match role {
-            "orch" | "ai" | "sec" => ("opus", "high"),
-            "doc" => ("haiku", "high"),
-            _ => ("sonnet", "high"),
-        },
         AgentKind::Codex => match role {
             "orch" | "ai" | "sec" => ("gpt-5.5", "xhigh"),
             _ => ("gpt-5.4-mini", "low"),
@@ -481,7 +456,7 @@ fn team_role_model(agent: AgentKind, role: &str) -> ModelChoice {
             _ => ("gemini-3.5-flash", "medium"),
         },
         AgentKind::Kimi => ("kimi-code/kimi-for-coding", "medium"),
-        AgentKind::Goose => ("opus", "medium"),
+        AgentKind::Goose => ("gpt-5.5", "medium"),
     };
     ModelChoice::new(agent, model_id, effort, role)
 }
@@ -512,7 +487,7 @@ mod tests {
 
     #[test]
     fn team_matches_grid_order() {
-        let cfg = PatternConfig::team(AgentKind::Claude);
+        let cfg = PatternConfig::team(AgentKind::Codex);
         assert_eq!(cfg.pane_count(), GRID_ORDER.len());
         assert_eq!(cfg.pattern_slug(), "team");
         let roles: Vec<&str> = cfg.roles.iter().map(|r| r.role.as_str()).collect();
@@ -572,18 +547,18 @@ mod tests {
     #[test]
     fn model_menus_have_expected_defaults() {
         let menu = executor_model_menu();
-        assert_eq!(menu[0].label, "Sonnet 5 High");
+        assert_eq!(menu[0].label, "GPT 5.5 High");
         let orch_menu = orchestrator_model_menu();
-        assert_eq!(orch_menu[0].label, "Fable 5 XHIGH");
-        assert_eq!(advisor_model().label, "Fable 5 XHIGH");
+        assert_eq!(orch_menu[0].label, "GPT 5.5 XHIGH");
+        assert_eq!(advisor_model().label, "GPT 5.5 XHIGH");
     }
 
     #[test]
     fn find_model_matches_label_case_insensitively() {
         let menu = executor_model_menu();
         assert_eq!(
-            find_model(&menu, "sonnet 5 high").unwrap().model_id,
-            "claude-sonnet-5"
+            find_model(&menu, "gpt 5.5 high").unwrap().model_id,
+            "gpt-5.5"
         );
         assert!(find_model(&menu, "gpt-5.5").is_some()); // matches by model_id (two entries)
         assert!(find_model(&menu, "nonexistent").is_none());

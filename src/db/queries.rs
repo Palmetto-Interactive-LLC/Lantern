@@ -576,7 +576,7 @@ mod tests {
             pane_id: Some(format!("%{}-pane", id)),
             worktree_path: format!("/tmp/{}-wt", id),
             branch: format!("branch-{}", id),
-            agent_kind: "claude".to_string(),
+            agent_kind: "codex".to_string(),
             status: status.to_string(),
             last_seen_at: Some(Utc::now()),
             created_at: Utc::now(),

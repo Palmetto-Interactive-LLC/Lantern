@@ -6,8 +6,7 @@
 //! worker has reported back. Workers are single-focus: run one sub-task,
 //! report status, wait for the next assignment.
 //!
-//! Adapted from Anthropic's "plan big, execute small" coordinator/worker
-//! pattern: https://www.anthropic.com/engineering/multi-agent-research-system
+//! "Plan big, execute small" coordinator/worker pattern.
 
 /// Orchestrator-role instructions for the `simple` pattern.
 pub fn orchestrator_instructions(session: &str, agent: &str) -> String {
@@ -74,7 +73,7 @@ mod tests {
 
     #[test]
     fn orch_role_gets_coordinator_prompt() {
-        let text = instructions("orch", "claude", "navi-9");
+        let text = instructions("orch", "codex", "navi-9");
         assert!(text.contains("Simple Orchestrator coordinator"));
         assert!(text.contains("devorch_dispatch_task"));
         assert!(text.contains("COLLECT EVERY REPORT"));

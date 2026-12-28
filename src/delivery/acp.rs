@@ -2,8 +2,8 @@
 //!
 //! Instead of typing text into a live iTerm2 pane (see `inject.rs`), this backend
 //! spawns a one-shot headless `goose run` process configured to drive an ACP
-//! agent (claude-acp / codex-acp). The agent rides EXISTING CLI auth (claude CLI
-//! -> ~/.claude.json, codex CLI -> ~/.codex); goose stores no AI credentials.
+//! agent (codex-acp). The agent rides EXISTING CLI auth (codex CLI
+//! -> ~/.codex); goose stores no AI credentials.
 //!
 //! The devorch stdio MCP server is passed through to the ACP agent via goose's
 //! `--with-extension` so the headless worker still participates in the squad.
@@ -26,13 +26,11 @@ extern "C" {
 
 /// Map an agent CLI family to the goose ACP provider id.
 ///
-/// claude -> claude-acp; codex -> codex-acp. Everything else (gemini/agy/kimi)
-/// falls back to claude-acp for now.
+/// codex (and all fallbacks such as gemini/agy/kimi) -> codex-acp.
 pub fn goose_provider_for_agent(agent_kind: &str) -> &'static str {
     match agent_kind.to_lowercase().as_str() {
-        "claude" => "claude-acp",
         "codex" => "codex-acp",
-        _ => "claude-acp",
+        _ => "codex-acp",
     }
 }
 
@@ -51,18 +49,10 @@ fn codex_model_for_role(role: &str) -> String {
 /// Map (agent_kind, role) to an ACP model id, mirroring the role tiers used by
 /// `startwork` so the ACP and iTerm launch paths request identical models.
 ///
-/// claude-acp: opus (orchestrator/ai/sec) | haiku (doc) | sonnet (default).
 /// codex-acp: from the shared `CODEX_ROLE_MODELS` table (gpt-5.5 / gpt-5.4-mini).
 pub fn goose_model_for_role(agent_kind: &str, role: &str) -> String {
-    match goose_provider_for_agent(agent_kind) {
-        "codex-acp" => codex_model_for_role(role),
-        // claude-acp (default for claude and all fallbacks)
-        _ => match role {
-            "orchestrator" | "ai" | "sec" => "opus".to_string(),
-            "doc" => "haiku".to_string(),
-            _ => "sonnet".to_string(),
-        },
-    }
+    let _ = goose_provider_for_agent(agent_kind);
+    codex_model_for_role(role)
 }
 
 /// Resolve the command used for the `lantern mcp` extension. Prefer the current
@@ -262,22 +252,21 @@ mod tests {
 
     #[test]
     fn provider_mapping() {
-        assert_eq!(goose_provider_for_agent("claude"), "claude-acp");
-        assert_eq!(goose_provider_for_agent("Claude"), "claude-acp");
         assert_eq!(goose_provider_for_agent("codex"), "codex-acp");
-        // gemini/agy/kimi fall back to claude-acp for now.
-        assert_eq!(goose_provider_for_agent("agy"), "claude-acp");
-        assert_eq!(goose_provider_for_agent("kimi"), "claude-acp");
-        assert_eq!(goose_provider_for_agent("gemini"), "claude-acp");
+        assert_eq!(goose_provider_for_agent("Codex"), "codex-acp");
+        // gemini/agy/kimi fall back to codex-acp.
+        assert_eq!(goose_provider_for_agent("agy"), "codex-acp");
+        assert_eq!(goose_provider_for_agent("kimi"), "codex-acp");
+        assert_eq!(goose_provider_for_agent("gemini"), "codex-acp");
     }
 
     #[test]
-    fn claude_model_tiers() {
-        assert_eq!(goose_model_for_role("claude", "orchestrator"), "opus");
-        assert_eq!(goose_model_for_role("claude", "ai"), "opus");
-        assert_eq!(goose_model_for_role("claude", "sec"), "opus");
-        assert_eq!(goose_model_for_role("claude", "doc"), "haiku");
-        assert_eq!(goose_model_for_role("claude", "qa"), "sonnet");
+    fn fallback_model_tiers_match_codex() {
+        assert_eq!(goose_model_for_role("agy", "orchestrator"), "gpt-5.5");
+        assert_eq!(goose_model_for_role("agy", "ai"), "gpt-5.5");
+        assert_eq!(goose_model_for_role("agy", "sec"), "gpt-5.5");
+        assert_eq!(goose_model_for_role("agy", "doc"), "gpt-5.4-mini");
+        assert_eq!(goose_model_for_role("agy", "qa"), "gpt-5.4-mini");
     }
 
     #[test]

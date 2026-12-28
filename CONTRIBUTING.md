@@ -177,6 +177,6 @@ Address review feedback by pushing new commits to your branch. Do not force-push
 - Read [SUPPORT.md](SUPPORT.md) for support scope and issue-reporting details
 - Read [ROADMAP.md](ROADMAP.md) for current stable and experimental surfaces
 - Read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards
-- Review [CLAUDE.md](CLAUDE.md) for project context and architecture
+- Review [AGENTS.md](AGENTS.md) for project context and architecture
 
 Thank you for contributing!

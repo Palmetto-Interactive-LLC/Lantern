@@ -91,7 +91,7 @@ Lantern orchestrates tools that live outside this repository:
 | `agent-runner` | `~/.local/bin/agent-runner` | Wraps agent CLI startup and coordinates runner readiness |
 | MCP client | Agent MCP config | Runtime bridge for agent status, messaging, and workflow control via Temporal |
 | iTerm2 | `/Applications/iTerm.app` on macOS | Displays local agent processes |
-| Agent CLIs | `claude`, `agy`, `codex`, `kimi` | AI coding agents |
+| Agent CLIs | `codex`, `agy`, `kimi` | AI coding agents |
 
 ## Maintainer Notes
 

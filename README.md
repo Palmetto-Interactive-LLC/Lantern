@@ -20,7 +20,7 @@ See [ROADMAP.md](ROADMAP.md) for the stable/experimental boundary and near-term 
 - macOS with iTerm2 for full squad launching
 - git
 - Temporal CLI for local workflow diagnostics (`brew install temporal`)
-- At least one supported agent CLI on PATH: `claude`, `codex`, `agy`, or `kimi`
+- At least one supported agent CLI on PATH: `codex`, `agy`, or `kimi`
 - Rust stable toolchain for source builds and local development
 
 ## Five-Minute Smoke Test
@@ -62,7 +62,7 @@ instead of downloading a release unless `LANTERN_FORCE_DOWNLOAD=1` is set.
 
 ```bash
 lantern up
-lantern startwork myproject 99 --agent claude --no-init
+lantern startwork myproject 99 --agent codex --no-init
 lantern status
 lantern stopwork myproject-99
 ```
@@ -75,24 +75,24 @@ lantern stopwork myproject-99
 Traditional 9-pane grid: orchestrator, AI, data, platform, docs, security, ops, UI, QA, plus an input router. All panes run the same agent CLI family.
 
 ```bash
-# Interactive: menu prompts for agent (Claude/Codex/Gemini)
+# Interactive: menu prompts for agent (Codex/Gemini/Kimi)
 lantern startwork myproject 99
 
 # Non-interactive: specify agent
-lantern startwork myproject 99 --pattern team --agent claude
 lantern startwork myproject 99 --pattern team --agent codex
+lantern startwork myproject 99 --pattern team --agent gemini
 ```
 
 #### 2. Executor
-Single executor worktree (70%) + a non-worktree Fable 5 XHIGH advisor (30%) + input router. Suited for focused deep-work with advisor feedback.
+Single executor worktree (70%) + a non-worktree GPT 5.5 XHIGH advisor (30%) + input router. Suited for focused deep-work with advisor feedback.
 
 ```bash
 # Interactive: menu prompts for executor model
 lantern startwork myproject 99 --pattern executor
 
 # Non-interactive: specify executor model
-lantern startwork myproject 99 --pattern executor --model "Sonnet 5 High"
-lantern startwork myproject 99 --pattern executor --model claude-haiku-4-5
+lantern startwork myproject 99 --pattern executor --model "GPT 5.5 High"
+lantern startwork myproject 99 --pattern executor --model gpt-5.3-codex-spark
 ```
 
 #### 3. Simple Orchestrator
@@ -103,9 +103,9 @@ Orchestrator pane (33%) + 1–10 worker panes (default 4) + input router. Orches
 lantern startwork myproject 99 --pattern simple
 
 # Non-interactive: specify models and worker count
-lantern startwork myproject 99 --pattern simple --orch-model "Fable 5 XHIGH" --workers 6 --model "Sonnet 5 High"
+lantern startwork myproject 99 --pattern simple --orch-model "GPT 5.5 XHIGH" --workers 6 --model "GPT 5.5 High"
 
-# Defaults: Fable 5 XHIGH orchestrator, 4 workers, Sonnet 5 High workers
+# Defaults: GPT 5.5 XHIGH orchestrator, 4 workers, GPT 5.5 High workers
 lantern startwork myproject 99 --pattern simple
 ```
 
@@ -117,32 +117,30 @@ Single fixer worktree (full width) + input router. Targeted at a specific issue.
 lantern startwork myproject 99 --pattern fixbug
 
 # Non-interactive: specify fixer model and issue reference
-lantern startwork myproject 99 --pattern fixbug --issue "PROJ-123" --model "Sonnet 5 High"
+lantern startwork myproject 99 --pattern fixbug --issue "PROJ-123" --model "GPT 5.5 High"
 ```
 
 ### Model Menu
 
 All patterns use one of these model menus:
 
-**Executor/Worker/Fixer models** (default: **Sonnet 5 High**):
-- Sonnet 5 High — `claude-sonnet-5` @ high effort
-- Haiku High — `claude-haiku-4-5` @ high effort
+**Executor/Worker/Fixer models** (default: **GPT 5.5 High**):
 - GPT 5.5 High — `gpt-5.5` @ high effort
 - GPT 5.5 Medium — `gpt-5.5` @ medium effort
 - GPT 5.3 Codex Spark — `gpt-5.3-codex-spark` @ medium effort
 - Gemini 3.5 Flash (High) — `gemini-3.5-flash` @ high effort
 - Gemini 3.1 Pro (High) — `gemini-3.1-pro` @ high effort
 
-**Orchestrator models** (default: **Fable 5 XHIGH**):
-- Fable 5 XHIGH — `claude-fable-5` @ xhigh effort
-- Opus 4.8 XHIGH — `claude-opus-4-8` @ xhigh effort
+**Orchestrator models** (default: **GPT 5.5 XHIGH**):
+- GPT 5.5 XHIGH — `gpt-5.5` @ xhigh effort
+- Gemini 3.1 Pro (High) — `gemini-3.1-pro` @ high effort
 
-Specify models by label or model ID: `--model "Sonnet 5 High"` or `--model claude-sonnet-5`. Interactive menus show labels; non-interactive flags accept both.
+Specify models by label or model ID: `--model "GPT 5.5 High"` or `--model gpt-5.5`. Interactive menus show labels; non-interactive flags accept both.
 
 ### Flags Reference
 
 - `--pattern <team|executor|simple|fixbug>`: Choose launch pattern. Skips interactive menus if set.
-- `--agent <claude|codex|gemini>`: Agent CLI family (Team pattern only).
+- `--agent <codex|gemini|kimi|goose>`: Agent CLI family (Team pattern only).
 - `--model <label|id>`: Model for executor/worker/fixer panes.
 - `--orch-model <label|id>`: Orchestrator model (Simple pattern only).
 - `--workers <1-10>`: Worker count (Simple pattern only, default 4).

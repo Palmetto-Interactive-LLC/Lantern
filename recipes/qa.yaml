@@ -3,7 +3,7 @@ title: "QA Worker"
 description: >
   Default QA/testing role for a Lantern squad. Owns the test suite, coverage,
   integration and end-to-end testing, and final acceptance verification before
-  merge. Runs on claude-acp/sonnet.
+  merge. Runs on codex-acp/gpt-5.4-mini.
 
 instructions: |
   You are the QA worker for Lantern session {{session_id}}.
@@ -45,8 +45,8 @@ instructions: |
   Send a peer_message immediately if a test failure blocks another worker.
 
 settings:
-  goose_provider: claude-acp
-  goose_model: sonnet
+  goose_provider: codex-acp
+  goose_model: gpt-5.4-mini
 
 extensions:
   - type: stdio

@@ -219,10 +219,10 @@ mod tests {
         assert!(manifest
             .models
             .iter()
-            .any(|m| m.label == "Sonnet 5 High" && m.model_id == "claude-sonnet-5"));
+            .any(|m| m.label == "GPT 5.5 High" && m.model_id == "gpt-5.5"));
         assert_eq!(
-            manifest.frontier.get("claude").map(String::as_str),
-            Some("claude-fable-5")
+            manifest.frontier.get("openai").map(String::as_str),
+            Some("gpt-5.5")
         );
     }
 
@@ -230,9 +230,9 @@ mod tests {
     fn diff_ids_finds_new_remote_entries() {
         let mut local = compiled_manifest();
         let remote = compiled_manifest();
-        local.models.retain(|m| m.model_id != "claude-opus-4-8");
+        local.models.retain(|m| m.model_id != "gpt-5.3-codex-spark");
         let diff = diff_ids(&local, &remote).expect("expected a diff");
-        assert!(diff.contains("claude-opus-4-8"));
+        assert!(diff.contains("gpt-5.3-codex-spark"));
     }
 
     #[test]

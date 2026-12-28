@@ -3,7 +3,7 @@ title: "Documentation Worker"
 description: >
   Lightweight documentation role for a Lantern squad. Owns all user-facing and
   internal documentation: READMEs, API docs, ADRs, changelogs, and inline code
-  comments. Runs on claude-acp/haiku for cost efficiency.
+  comments. Runs on codex-acp/gpt-5.4-mini for cost efficiency.
 
 instructions: |
   You are the documentation worker for Lantern session {{session_id}}.
@@ -41,8 +41,8 @@ instructions: |
     - query_team_state()             — inspect what other workers are doing
 
 settings:
-  goose_provider: claude-acp
-  goose_model: haiku
+  goose_provider: codex-acp
+  goose_model: gpt-5.4-mini
 
 extensions:
   - type: stdio

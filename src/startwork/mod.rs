@@ -57,7 +57,7 @@ pub(crate) const TEAM_LABELS: &[(&str, &str)] = &[
 ];
 
 /// Agent kinds accepted as the last positional argument (legacy startwork syntax).
-const KNOWN_AGENT_KINDS: &[&str] = &["claude", "codex", "gemini", "agy", "agi", "kimi", "goose"];
+const KNOWN_AGENT_KINDS: &[&str] = &["codex", "gemini", "agy", "agi", "kimi", "goose"];
 
 /// Parse `[name] [number] [agent]` positionals from the startwork command line.
 ///
@@ -159,7 +159,7 @@ pub async fn launch(
 }
 
 /// Launch the Executor pattern: one worktree `executor` pane running the
-/// user-picked model, a non-worktree `advisor` pane (always Fable 5 XHIGH)
+/// user-picked model, a non-worktree `advisor` pane (always GPT 5.5 XHIGH)
 /// sharing the executor's directory, and the usual `inp` input router.
 ///
 /// Reuses the same worktree/skill-sync/MCP-registration/agent-registration
@@ -191,7 +191,7 @@ async fn launch_executor(
         None => allocate_session_number(&db_pool, &repo, name).await,
     };
     let session_id = workspace_session_id(name, number);
-    let worktree_root = repo.join(".claude").join("worktrees").join(&session_id);
+    let worktree_root = repo.join(".lantern").join("worktrees").join(&session_id);
 
     if worktree_root.exists() {
         anyhow::bail!(
@@ -520,15 +520,6 @@ fn build_model_agent_command(
         .map(|s| format!(" {}", shell_escape(s)))
         .unwrap_or_default();
     match model.agent {
-        patterns::AgentKind::Claude => {
-            let name_arg = pane_name
-                .map(|n| format!(" --name {}", shell_escape(n)))
-                .unwrap_or_default();
-            format!(
-                "claude --model {} --dangerously-skip-permissions{}{}",
-                model.model_id, name_arg, suffix
-            )
-        }
         patterns::AgentKind::Codex => {
             let remote = pane_name
                 .map(|n| {
@@ -567,9 +558,16 @@ fn build_model_agent_command(
             )
         }
         patterns::AgentKind::Kimi | patterns::AgentKind::Goose => {
+            let provider = crate::delivery::acp::goose_provider_for_agent("codex");
+            let name_arg = pane_name
+                .map(|n| format!(" --name {}", shell_escape(n)))
+                .unwrap_or_default();
             format!(
-                "claude --model {} --dangerously-skip-permissions{}",
-                model.model_id, suffix
+                "env -u TERM_PROGRAM -u ITERM_SESSION_ID -u TERM_PROGRAM_VERSION GOOSE_PROVIDER={} GOOSE_MODEL={} GOOSE_DISABLE_KEYRING=1 goose session{} --with-extension {}",
+                provider,
+                model.model_id,
+                name_arg,
+                shell_escape(&crate::delivery::acp::devorch_extension_value()),
             )
         }
     }
@@ -652,7 +650,7 @@ async fn launch_team(
         None => allocate_session_number(&db_pool, &repo, name).await,
     };
     let session_id = workspace_session_id(name, number);
-    let worktree_root = repo.join(".claude").join("worktrees").join(&session_id);
+    let worktree_root = repo.join(".lantern").join("worktrees").join(&session_id);
 
     // Ensure uniqueness
     if worktree_root.exists() {
@@ -665,7 +663,7 @@ async fn launch_team(
     // SOLO GOOSE MODEL (opt-in): ONE headed, full-featured native `goose session`
     // for focused fixes — no orchestrator role, no specialist fleet, no devorch.
     // Only `startwork --agent goose` uses this. Bare `startwork` defaults to the
-    // legacy all-panes grid (claude per role).
+    // legacy all-panes grid (codex per role).
     if agent_kind
         .map(|a| a.eq_ignore_ascii_case("goose"))
         .unwrap_or(false)
@@ -887,7 +885,7 @@ finally:
     // The team layout is fixed regardless of agent kind — any `AgentKind` here
     // yields the same `LayoutSpec`/pane count (agent only affects per-role
     // model metadata, unused for geometry).
-    let team_layout = PatternConfig::team(patterns::AgentKind::Claude);
+    let team_layout = PatternConfig::team(patterns::AgentKind::Codex);
     let iterm_sessions = create_iterm_layout(
         &session_id,
         &titles_by_role,
@@ -906,7 +904,7 @@ finally:
 
     // Kimi panes launch the interactive CLI directly and cannot take their init
     // prompt as a launch argument, so inject it straight into the pane after the
-    // layout settles (fast-retry until the pane is ready). claude/agy/codex panes
+    // layout settles (fast-retry until the pane is ready). agy/codex panes
     // already receive their init inline on the agent command line.
     if !init_by_role.is_empty() {
         run_batch_init(&session_id, &init_by_role, &iterm_sessions, &titles_by_role).await;
@@ -1008,7 +1006,7 @@ async fn launch_simple(
         None => allocate_session_number(&db_pool, &repo, name).await,
     };
     let session_id = workspace_session_id(name, number);
-    let worktree_root = repo.join(".claude").join("worktrees").join(&session_id);
+    let worktree_root = repo.join(".lantern").join("worktrees").join(&session_id);
 
     if worktree_root.exists() {
         anyhow::bail!(
@@ -1299,15 +1297,6 @@ fn build_pattern_agent_command(
         .map(|s| format!(" {}", shell_escape(s)))
         .unwrap_or_default();
     match model.agent {
-        AgentKind::Claude => {
-            let name_arg = pane_name
-                .map(|n| format!(" --name {}", shell_escape(n)))
-                .unwrap_or_default();
-            format!(
-                "claude --model {} --dangerously-skip-permissions{}{}",
-                model.model_id, name_arg, suffix
-            )
-        }
         AgentKind::Codex => {
             let remote = pane_name
                 .map(|n| {
@@ -1356,7 +1345,7 @@ fn build_pattern_agent_command(
             )
         }
         AgentKind::Goose => {
-            let provider = crate::delivery::acp::goose_provider_for_agent("claude");
+            let provider = crate::delivery::acp::goose_provider_for_agent("codex");
             let name_arg = pane_name
                 .map(|n| format!(" --name {}", shell_escape(n)))
                 .unwrap_or_default();
@@ -1532,8 +1521,8 @@ finally:
 ///   fleet, no orchestrator role.
 /// - Full-featured on purpose: we do NOT strip `TERM_PROGRAM`/`ITERM_SESSION_ID`
 ///   (so goose sees iTerm2 and keeps its terminal-rich TUI), and we leave the
-///   keyring enabled. The provider stays `claude-acp` — the only zero-credential
-///   path (rides the Claude Code CLI subscription; no API key, matching this
+///   keyring enabled. The provider uses `codex-acp` — the zero-credential
+///   path riding the Codex CLI authentication (no stored API key, matching this
 ///   repo's no-secrets model).
 /// - Work is coordinated through Linear; `stopwork` closes the window and
 ///   removes the worktree/branch.
@@ -1556,10 +1545,10 @@ async fn launch_solo_goose(
     let worktree = create_orchestrator_worktree(repo, worktree_root, session_id).await?;
     sync_skills_parallel(std::slice::from_ref(&worktree)).await;
 
-    // Full-featured native goose: claude-acp/opus, terminal env left intact so
+    // Full-featured native goose: codex-acp/gpt-5.5, terminal env left intact so
     // iTerm2 features work, keyring on, no devorch extension.
-    let provider = crate::delivery::acp::goose_provider_for_agent("claude");
-    let model = crate::delivery::acp::goose_model_for_role("claude", "orchestrator");
+    let provider = crate::delivery::acp::goose_provider_for_agent("codex");
+    let model = crate::delivery::acp::goose_model_for_role("codex", "orchestrator");
     let command = format!("GOOSE_PROVIDER={provider} GOOSE_MODEL={model} goose session");
 
     let title = format!("GOOSE - {session_id}");
@@ -1640,7 +1629,7 @@ async fn create_solo_window(title: &str, cwd: &str, command: &str) -> Result<Str
 }
 
 fn get_agent_for_role(_role: &str) -> &'static str {
-    "claude"
+    "codex"
 }
 
 /// Per-pane definition matching the Python window_def.
@@ -1847,15 +1836,6 @@ fn build_agent_command(
         .unwrap_or_default();
     let model = get_model_for_role(agent_kind, role);
     let cmd = match agent_kind.to_lowercase().as_str() {
-        "claude" => {
-            let name_arg = pane_name
-                .map(|n| format!(" --name {}", shell_escape(n)))
-                .unwrap_or_default();
-            format!(
-                "claude --model {} --dangerously-skip-permissions{}{}",
-                model, name_arg, suffix
-            )
-        }
         "agy" => {
             let prompt_arg = init
                 .map(|s| format!(" --prompt-interactive {}", shell_escape(s)))
@@ -1915,15 +1895,15 @@ fn build_agent_command(
             cmd
         }
         "goose" => {
-            // Headed Goose session driving an ACP provider (claude-acp), riding
+            // Headed Goose session driving an ACP provider (codex-acp), riding
             // existing CLI auth. The session is watchable in the pane and is a
             // live command target (delivery injects via the iTerm transport just
             // like the other TUIs). devorch passes through via --with-extension;
             // the init prompt is injected post-launch (see build_init_by_role),
             // because `goose session` has no inline-prompt flag.
             let _ = init;
-            let provider = crate::delivery::acp::goose_provider_for_agent("claude");
-            let gmodel = crate::delivery::acp::goose_model_for_role("claude", role);
+            let provider = crate::delivery::acp::goose_provider_for_agent("codex");
+            let gmodel = crate::delivery::acp::goose_model_for_role("codex", role);
             let name_arg = pane_name
                 .map(|n| format!(" --name {}", shell_escape(n)))
                 .unwrap_or_default();
@@ -1938,9 +1918,10 @@ fn build_agent_command(
             )
         }
         _ => {
+            let reasoning = codex_reasoning_effort_for_role(role);
             format!(
-                "claude --model {} --dangerously-skip-permissions{}",
-                model, suffix
+                "codex --model {} -c 'model_reasoning_effort=\"{}\"' -c shell_environment_policy.inherit=all --dangerously-bypass-approvals-and-sandbox{}",
+                model, reasoning, suffix
             )
         }
     };
@@ -1994,23 +1975,18 @@ fn codex_app_server_wrapper(pane_name: &str, codex_cmd: &str) -> String {
 /// Get the configurable model setting for each role and agent kind.
 fn get_model_for_role(agent_kind: &str, role: &str) -> String {
     match agent_kind.to_lowercase().as_str() {
-        "claude" => match role {
-            "orchestrator" | "ai" | "sec" => "opus".to_string(),
-            "doc" => "haiku".to_string(),
-            _ => "sonnet".to_string(),
-        },
         "agy" => match role {
             "orchestrator" | "ai" | "sec" => "Gemini 3.1 Pro (Low)".to_string(),
             "doc" => "GPT-OSS 120B (Medium)".to_string(),
             _ => "Gemini 3.5 Flash (Medium)".to_string(),
         },
         "codex" => codex_model_for_role(role).to_string(),
-        "goose" => crate::delivery::acp::goose_model_for_role("claude", role),
+        "goose" => crate::delivery::acp::goose_model_for_role("codex", role),
         "kimi" => {
             // Must match a model id in ~/.kimi/config.toml (not the Toad "Default" alias).
             "kimi-code/kimi-for-coding".to_string()
         }
-        _ => "default".to_string(),
+        _ => codex_model_for_role(role).to_string(),
     }
 }
 
@@ -2060,7 +2036,7 @@ async fn allocate_session_number(
     repo: &std::path::Path,
     name: &str,
 ) -> u32 {
-    let worktree_root = repo.join(".claude").join("worktrees");
+    let worktree_root = repo.join(".lantern").join("worktrees");
     let mut max = 0;
 
     if let Ok(entries) = std::fs::read_dir(&worktree_root) {
@@ -3237,33 +3213,8 @@ fn ensure_squad_services() {
 /// Register devorch MCP for agent CLIs using the self-contained `lantern mcp` server.
 fn ensure_mcp_server_registered(agent_kind: &str) {
     let lantern = resolve_lantern_binary();
-    let lantern_str = lantern.to_string_lossy().to_string();
 
     match agent_kind.to_lowercase().as_str() {
-        "claude" => {
-            let list = std::process::Command::new("claude")
-                .args(["mcp", "list"])
-                .output();
-            let already_registered = list
-                .map(|o| String::from_utf8_lossy(&o.stdout).contains("devorch"))
-                .unwrap_or(false);
-            if already_registered {
-                return;
-            }
-            info!("Registering devorch MCP server for claude (lantern mcp)");
-            let _ = std::process::Command::new("claude")
-                .args([
-                    "mcp",
-                    "add",
-                    "-s",
-                    "user",
-                    "devorch",
-                    &lantern_str,
-                    "--",
-                    "mcp",
-                ])
-                .status();
-        }
         "codex" => {
             if let Some(home) = dirs::home_dir() {
                 let config_path = home.join(".codex").join("config.toml");
@@ -3363,17 +3314,17 @@ fn ensure_devorch_in_codex_mcp_config(
 }
 
 /// Copies valid global skill profiles (folders containing SKILL.md/skill.md)
-/// from ~/.claude/skills/ into project .claude, .kimi, and .gemini skills dirs.
+/// from ~/.agents/skills/ into project .codex, .kimi, and .gemini skills dirs.
 fn copy_skills_to_project(repo_path: &std::path::Path) -> Result<()> {
     let home = dirs::home_dir().context("could not find home directory")?;
-    let global_skills_dir = home.join(".claude").join("skills");
+    let global_skills_dir = home.join(".agents").join("skills");
 
     if !global_skills_dir.exists() {
         return Ok(());
     }
 
     let mut copied = 0usize;
-    for root_name in &[".claude", ".kimi", ".gemini"] {
+    for root_name in &[".codex", ".kimi", ".gemini"] {
         let local_skills_dir = repo_path.join(root_name).join("skills");
         if let Ok(entries) = std::fs::read_dir(&global_skills_dir) {
             for entry in entries.flatten() {
@@ -3457,10 +3408,10 @@ mod parse_tests {
     #[test]
     fn name_number_agent() {
         let (name, number, agent) =
-            parse_startwork_args(vec!["m7-navi".into(), "40".into(), "claude".into()], None);
+            parse_startwork_args(vec!["m7-navi".into(), "40".into(), "codex".into()], None);
         assert_eq!(name.as_deref(), Some("m7-navi"));
         assert_eq!(number, Some(40));
-        assert_eq!(agent.as_deref(), Some("claude"));
+        assert_eq!(agent.as_deref(), Some("codex"));
     }
 
     #[test]
@@ -3496,7 +3447,7 @@ mod parse_tests {
 
     #[test]
     fn goose_command_is_headed_acp_session() {
-        // Heavyweight role -> claude-acp + opus, watchable `goose session` in a
+        // Heavyweight role -> codex-acp + gpt-5.5, watchable `goose session` in a
         // pane, devorch wired via --with-extension, init injected post-launch.
         let cmd = super::build_agent_command("goose", "ai", Some("init prompt"), Some("pane-1"));
         assert!(
@@ -3507,8 +3458,8 @@ mod parse_tests {
             !cmd.contains("goose run"),
             "must not be the headless one-shot"
         );
-        assert!(cmd.contains("GOOSE_PROVIDER=claude-acp"));
-        assert!(cmd.contains("GOOSE_MODEL=opus"));
+        assert!(cmd.contains("GOOSE_PROVIDER=codex-acp"));
+        assert!(cmd.contains("GOOSE_MODEL=gpt-5.5"));
         assert!(cmd.contains("GOOSE_DISABLE_KEYRING=1"));
         assert!(cmd.contains("--with-extension"));
         assert!(cmd.contains("mcp"), "devorch extension wired: {cmd}");
@@ -3522,9 +3473,9 @@ mod parse_tests {
 
     #[test]
     fn goose_model_is_role_based() {
-        assert_eq!(super::get_model_for_role("goose", "ai"), "opus");
-        assert_eq!(super::get_model_for_role("goose", "doc"), "haiku");
-        assert_eq!(super::get_model_for_role("goose", "qa"), "sonnet");
+        assert_eq!(super::get_model_for_role("goose", "ai"), "gpt-5.5");
+        assert_eq!(super::get_model_for_role("goose", "doc"), "gpt-5.4-mini");
+        assert_eq!(super::get_model_for_role("goose", "qa"), "gpt-5.4-mini");
     }
 
     #[test]
@@ -3550,7 +3501,7 @@ mod parse_tests {
     #[test]
     fn window_defs_include_hard_runtime_identity_env() {
         let repo = std::path::PathBuf::from("/tmp/devorch-repo");
-        let worktree_root = repo.join(".claude").join("worktrees").join("demo-7");
+        let worktree_root = repo.join(".lantern").join("worktrees").join("demo-7");
         let orch_worktree = super::orchestrator_worktree_path(&worktree_root, "demo-7");
         let runtime_identity =
             super::RuntimeIdentityEnv::new(&repo, "repo-demo", "lantern", "queue-demo");
@@ -3559,7 +3510,7 @@ mod parse_tests {
             &repo,
             &worktree_root,
             &orch_worktree,
-            Some("claude"),
+            Some("codex"),
             true,
             "demo",
             7,
@@ -3595,7 +3546,7 @@ mod parse_tests {
     #[test]
     fn window_defs_put_orchestrator_in_session_worktree() {
         let repo = std::path::PathBuf::from("/tmp/devorch-repo");
-        let worktree_root = repo.join(".claude").join("worktrees").join("demo-7");
+        let worktree_root = repo.join(".lantern").join("worktrees").join("demo-7");
         let orch_worktree = super::orchestrator_worktree_path(&worktree_root, "demo-7");
         let runtime_identity = super::RuntimeIdentityEnv::new(
             &repo,
@@ -3608,7 +3559,7 @@ mod parse_tests {
             &repo,
             &worktree_root,
             &orch_worktree,
-            Some("claude"),
+            Some("codex"),
             true,
             "demo",
             7,

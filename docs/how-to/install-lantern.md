@@ -91,7 +91,7 @@ The installer configures iTerm2 helpers on macOS. You still need:
 | iTerm2 | `/Applications/iTerm.app`, Python API enabled |
 | `agent-runner` | `~/.local/bin/agent-runner` |
 | Orchestration client | Agent MCP configuration |
-| Agent CLI | `claude`, `agy`, `codex`, or `kimi` on PATH |
+| Agent CLI | `codex`, `agy`, or `kimi` on PATH |
 | git | System PATH |
 
 After install, open iTerm2 once and enable **Settings -> General -> Magic -> Enable Python API**. Then run:

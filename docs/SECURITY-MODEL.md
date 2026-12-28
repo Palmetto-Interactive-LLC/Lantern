@@ -7,7 +7,7 @@ default.
 | Control | Mechanism | Enforcement point | Blocks merge/deploy | Residual gap |
 | --- | --- | --- | --- | --- |
 | Branch protection | Repository ruleset `protect-main` requiring PRs, checks, signed commits, resolved threads, and linear history | GitHub rulesets | Blocks merge | `bypass_actors` is empty by default; adding break-glass actors weakens this control. |
-| No-human-review model | Required status checks plus Codex automatic review by default; optional `ai-review.yml` Claude workflow when `AI_REVIEW_PROVIDER=claude`; `CODEOWNERS` is advisory | PR checks and review-thread resolution | Checks block merge; AI comments become a soft gate through required thread resolution | AI review can miss context that a domain expert would catch. |
+| No-human-review model | Required status checks plus Codex automatic review; `CODEOWNERS` is advisory | PR checks and review-thread resolution | Checks block merge; AI comments become a soft gate through required thread resolution | AI review can miss context that a domain expert would catch. |
 | Signed commits | GitHub verified signatures required on `main` | Branch ruleset | Blocks merge | Does not prove code quality or intent. |
 | Linear history | Required linear history plus squash-only repository merge settings | Branch ruleset/repository settings | Blocks merge | Bad changes can still land as a single clean commit. |
 | Status checks | Required test, lint, build, security, and review checks | Branch ruleset | Blocks merge | Missing checks cannot protect untested surfaces. |

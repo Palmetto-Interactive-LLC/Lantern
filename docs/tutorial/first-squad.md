@@ -13,7 +13,7 @@ You need:
 - git on your PATH
 - `agent-runner` at `~/.local/bin/agent-runner`
 - Orchestration client configured in your agent's MCP settings
-- At least one agent CLI (`claude` recommended)
+- At least one agent CLI (`codex` recommended)
 
 If you are unsure whether prerequisites are met, run the installer. It checks most local dependencies and installs the helper scripts.
 
@@ -68,7 +68,7 @@ cd ~/Development/my-project
 Launch a squad. We use a high slot number (`99`) so this tutorial session does not collide with real work:
 
 ```bash
-lantern startwork myproject 99 --agent claude --no-init
+lantern startwork myproject 99 --agent codex --no-init
 ```
 
 You should see nine lines like:
@@ -78,7 +78,7 @@ You should see nine lines like:
   + myproject-ai-99                  AI   (iterm: ...)
 ```
 
-Lantern opens a new iTerm2 window with a 4x2+1 squad layout. Pane 0 (orchestrator) uses the repo root. The other eight panes each use a git worktree under `.claude/worktrees/myproject-99/`.
+Lantern opens a new iTerm2 window with a 4x2+1 squad layout. Pane 0 (orchestrator) uses the repo root. The other eight panes each use a git worktree under `.lantern/worktrees/myproject-99/`.
 
 ## Step 4: Verify the Squad
 

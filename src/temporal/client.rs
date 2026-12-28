@@ -147,6 +147,7 @@ impl TemporalGrpcClient {
         })
     }
 
+    #[allow(clippy::result_large_err)]
     pub async fn poll_activity_task_queue(
         &mut self,
         request: PollActivityTaskQueueRequest,
@@ -229,6 +230,7 @@ impl TemporalGrpcClient {
         })
     }
 
+    #[allow(clippy::result_large_err)]
     pub async fn respond_activity_task_completed(
         &mut self,
         request: RespondActivityTaskCompletedRequest,
@@ -283,6 +285,7 @@ impl TemporalGrpcClient {
         Ok(RespondActivityTaskCompletedResponse {})
     }
 
+    #[allow(clippy::result_large_err)]
     pub async fn signal_workflow_execution(
         &mut self,
         request: SignalWorkflowExecutionRequest,

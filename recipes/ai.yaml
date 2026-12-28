@@ -3,7 +3,7 @@ title: "AI Worker"
 description: >
   Heavyweight AI/ML specialist role for a Lantern squad. Handles model selection,
   prompt engineering, embedding pipelines, fine-tuning scaffolding, and AI
-  integration work. Runs on claude-acp/opus for maximum reasoning depth.
+  integration work. Runs on codex-acp/gpt-5.5 for maximum reasoning depth.
 
 instructions: |
   You are the AI worker for Lantern session {{session_id}}.
@@ -39,8 +39,8 @@ instructions: |
   Report status at the start of each major task and when you finish or block.
 
 settings:
-  goose_provider: claude-acp
-  goose_model: opus
+  goose_provider: codex-acp
+  goose_model: gpt-5.5
 
 extensions:
   - type: stdio

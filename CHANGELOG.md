@@ -32,7 +32,7 @@ Initial public release.
 - macOS with iTerm2
 - git, Rust 1.70+
 - Temporal CLI (for optional Temporal dev server)
-- Agent CLIs (`claude`, `agy`, `codex`, or `kimi`)
+- Agent CLIs (`codex`, `agy`, or `kimi`)
 
 ### Documentation
 

@@ -4,11 +4,7 @@ use tempfile::TempDir;
 
 /// Path to the lantern binary under test.
 fn lantern_bin() -> std::path::PathBuf {
-    let mut path = std::env::current_exe().unwrap();
-    path.pop(); // deps
-    path.pop(); // debug or release
-    path.push("lantern");
-    path
+    std::path::PathBuf::from(env!("CARGO_BIN_EXE_lantern"))
 }
 
 fn isolated_home() -> TempDir {

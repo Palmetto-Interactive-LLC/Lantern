@@ -3,7 +3,7 @@ title: "Orchestrator Worker"
 description: >
   Heavyweight orchestrator role for a Lantern squad. Coordinates peer workers,
   manages Linear work, resolves blockers, and owns squad-level
-  definition-of-done. Runs on claude-acp/opus.
+  definition-of-done. Runs on codex-acp/gpt-5.5.
 
 instructions: |
   You are the orchestrator for Lantern session {{session_id}}, coordinating a
@@ -46,8 +46,8 @@ instructions: |
   close.
 
 settings:
-  goose_provider: claude-acp
-  goose_model: opus
+  goose_provider: codex-acp
+  goose_model: gpt-5.5
 
 extensions:
   - type: stdio

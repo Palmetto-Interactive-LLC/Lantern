@@ -14,7 +14,7 @@ use tokio::process::Command;
 /// Text is passed on stdin rather than argv to avoid shell/escaping limits on
 /// large multi-line prompts.
 ///
-/// SUBMIT SEMANTICS (load-bearing): TUI agent CLIs (claude/codex/kimi/agy) treat
+/// SUBMIT SEMANTICS (load-bearing): TUI agent CLIs (codex/kimi/agy) treat
 /// the Enter key as a SEPARATE input event from the body text. So we send the
 /// body, sleep 400ms to let the CLI's input box settle, then send a lone
 /// carriage return `"\r"` as a second `async_send_text` call. Appending `"\n"`
@@ -199,7 +199,7 @@ mod tests {
         sqlx::query(
             "INSERT INTO agents \
              (id, session_id, role, agent_kind, worktree_path, branch, status, created_at) \
-             VALUES (?, ?, ?, 'claude', '/tmp/lantern-test', 'main', 'idle', datetime('now'))",
+             VALUES (?, ?, ?, 'codex', '/tmp/lantern-test', 'main', 'idle', datetime('now'))",
         )
         .bind(&agent_id)
         .bind(session_id)

@@ -68,8 +68,8 @@ All scans were executed with exact, reproducible commands. Scanner versions: git
 | ID | Finding | File / Path | Severity | Exposure risk | Status / Remediation | History rewrite |
 |----|---------|-------------|----------|---------------|----------------------|-----------------|
 | **F1** | Proprietary license on a repo intended for public release | `README.md`, `LICENSE`, `Cargo.toml` | ~~MEDIUM~~ → **RESOLVED** | None (legal contradiction, not a data leak) | **RESOLVED — relicensed Apache-2.0**: `LICENSE` (full Apache 2.0, 204 lines), `Cargo.toml:7 license = "Apache-2.0"`, `README.md:173` Apache-2.0 notice | N |
-| **F2** | Local SSH host alias `github-palmetto` | `CLAUDE.md` | **LOW** | Leaks the owner's personal `~/.ssh` host-alias naming; non-functional for the public (they lack the alias) but reveals nothing secret | **ACCEPTED RESIDUAL** — left intentionally: it is accurate machine documentation, and the owner's standing policy is SSH-alias-first; rewriting it to `git@github.com` would break their push path. Cosmetic only. | N |
-| **F4** | Org name `Palmetto-Interactive-LLC` in GitHub URLs | `README.md`, `CLAUDE.md`, docs | **INFO** | None — the repository's own identity; unavoidable and non-sensitive | No action | N |
+| **F2** | Local SSH host alias `github-palmetto` | `AGENTS.md` | **LOW** | Leaks the owner's personal `~/.ssh` host-alias naming; non-functional for the public (they lack the alias) but reveals nothing secret | **ACCEPTED RESIDUAL** — left intentionally: it is accurate machine documentation, and the owner's standing policy is SSH-alias-first; rewriting it to `git@github.com` would break their push path. Cosmetic only. | N |
+| **F4** | Org name `Palmetto-Interactive-LLC` in GitHub URLs | `README.md`, `AGENTS.md`, docs | **INFO** | None — the repository's own identity; unavoidable and non-sensitive | No action | N |
 | **F5** | Test fixture email `t@t.co` | `src/stopwork/mod.rs:339,400` | **INFO** | None — generic placeholder used by hermetic git unit tests | No action | N |
 
 **Positive controls confirmed:**
@@ -102,7 +102,7 @@ All scans were executed with exact, reproducible commands. Scanner versions: git
 
 | Risk | Severity | Disposition |
 |------|----------|-------------|
-| **F2** — `github-palmetto` SSH alias in `CLAUDE.md` | LOW | **Accepted residual.** Machine-config detail, not a secret; rewriting would break the owner's git workflow. |
+| **F2** — `github-palmetto` SSH alias in `AGENTS.md` | LOW | **Accepted residual.** Machine-config detail, not a secret; rewriting would break the owner's git workflow. |
 | **RUSTSEC-2023-0071** — `rsa` 0.9.10 "Marvin Attack" timing sidechannel, reachable via `sqlx-mysql` | MEDIUM (CVSS 5.9) | **Accepted with justification.** Flagged by qa's `cargo audit`. **No upstream fix is available.** The vulnerable code path is the **MySQL** driver's RSA handshake; **Lantern uses SQLite exclusively** (`sqlite://` connection strings only — no MySQL backend is configured or compiled into a runtime path that performs RSA). The `rsa` crate enters the dependency graph transitively through `sqlx-mysql` but is **not exercised at runtime**. Recommendation: document as an accepted risk **and** add a `cargo audit` ignore with this justification (e.g. `.cargo/audit.toml` → `[advisories] ignore = ["RUSTSEC-2023-0071"]` with a comment), and/or trim the `sqlx` MySQL feature if not needed, so CI's audit gate stays green without masking new advisories. Re-evaluate when an upstream `rsa` fix ships. |
 
 No other unresolved risks. No customer data, financials, internal infrastructure, or proprietary strategy is exposed.

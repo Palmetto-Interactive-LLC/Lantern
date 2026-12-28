@@ -5,7 +5,7 @@ Lantern is a self-contained agent running on each developer machine. It combines
 ## System Context
 
 ```text
-Agents (claude, codex, agy, kimi)
+Agents (codex, agy, kimi)
   |
   | MCP calls
   v
@@ -161,7 +161,7 @@ Doctor-state is diagnostic output only; it does not make SQLite or iTerm authori
 | System | Relationship |
 |--------|--------------|
 | Local Temporal (127.0.0.1:8243) | Durable runtime control plane — only source of truth (Docker Temporal strictly unsupported) |
-| Agent CLIs (claude, codex, agy, kimi) | Downstream consumers of MCP tools |
+| Agent CLIs (codex, agy, kimi) | Downstream consumers of MCP tools |
 | `agent-runner` | Local process wrapper, execution-window participant |
 | iTerm2 | Display and pane-lifecycle helper |
 | SQLite | Local projection, audit, and quarantine store |

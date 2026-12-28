@@ -47,7 +47,7 @@ Temporal is submitted as an ephemeral launchd job when `lantern up` runs.
 
 ```text
 <repo>/
-└── .claude/
+└── .lantern/
     └── worktrees/
         └── <session-id>/
             ├── <name>-ai-<n>/
@@ -90,7 +90,6 @@ Runtime MCP configuration belongs in the agent CLI settings and should point to 
 | `agent-runner` | `~/.local/bin/agent-runner` | Agent process wrapper and execution-window participant |
 | Orchestration client | Agent MCP config | MCP bridge to Temporal workflows |
 | iTerm2 | `/Applications/iTerm.app` | Display-only launcher |
-| `claude` | PATH | Agent CLI |
 | `agy` | PATH | Agent CLI |
 | `codex` | PATH | Agent CLI |
 | `kimi` | PATH | Agent CLI |
@@ -113,13 +112,12 @@ Legacy-only patterns such as `/tmp/devorch-startup-*` and `/tmp/devorch-runner-*
 | Temporal gRPC | `127.0.0.1:8243` (Plain `localhost` is strictly banned) |
 | Temporal UI | http://127.0.0.1:8244 |
 
-## Claude Model Defaults
+## Codex Model Defaults
 
 | Role | Model |
 |------|-------|
-| orchestrator | opus |
-| ai, dat, ops, plt, ui, sec, qa | sonnet |
-| doc | haiku |
+| orchestrator, ai, sec | gpt-5.5 |
+| dat, ops, plt, ui, doc, qa | gpt-5.4-mini |
 
 ## Codex Model Defaults
 

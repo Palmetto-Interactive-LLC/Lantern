@@ -20,10 +20,9 @@
 #                   instructions covers everything; useful for one-shot automation.
 #   settings:
 #     goose_provider  (string) — provider id, overrides GOOSE_PROVIDER env. ACP options:
-#                       claude-acp | codex-acp
+#                       codex-acp
 #     goose_model     (string) — model id, overrides GOOSE_MODEL env.
-#                       claude-acp models: opus | sonnet | haiku
-#                       codex-acp models:  gpt-5.2-codex | gpt-5.2
+#                       codex-acp models:  gpt-5.5 | gpt-5.4-mini | gpt-5.2-codex | gpt-5.2
 #   extensions:   — list of MCP extensions to load for this recipe.
 #     - type: stdio       # only "stdio" supported for local commands
 #       name: <string>    # logical name used in tool namespacing
@@ -67,8 +66,8 @@ instructions: |
     - query_team_state — inspect what other workers are doing
 
 settings:
-  goose_provider: claude-acp
-  goose_model: sonnet
+  goose_provider: codex-acp
+  goose_model: gpt-5.4-mini
 
 extensions:
   - type: stdio

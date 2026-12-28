@@ -14,7 +14,7 @@ if ! "$LANTERN_BIN" --version >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ $# -eq 1 && "$1" =~ ^(agi|codex|kimi|claude|ui|dat|ops|plt|sec|doc|qa)$ ]]; then
+if [[ $# -eq 1 && "$1" =~ ^(agi|codex|kimi|ui|dat|ops|plt|sec|doc|qa)$ ]]; then
   exec "$LANTERN_BIN" startwork --agent "$1"
 fi
 

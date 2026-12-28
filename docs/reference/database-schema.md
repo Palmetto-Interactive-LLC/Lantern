@@ -49,7 +49,7 @@ SQLite stores local inventory, audit projections, quarantine rows, and future do
 | `pane_id` | TEXT | Display pane identifier, if present |
 | `worktree_path` | TEXT | Filesystem path |
 | `branch` | TEXT | Git branch |
-| `agent_kind` | TEXT | CLI family (`claude`, etc.) |
+| `agent_kind` | TEXT | CLI family (`codex`, etc.) |
 | `status` | TEXT | Local projection of agent availability |
 | `last_seen_at` | TEXT | ISO timestamp |
 | `created_at` | TEXT | ISO timestamp |

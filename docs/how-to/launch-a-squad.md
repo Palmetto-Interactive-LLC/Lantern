@@ -19,7 +19,7 @@ From your git repository:
 
 ```bash
 cd ~/Development/my-project
-lantern startwork myproject 1 --agent claude
+lantern startwork myproject 1 --agent codex
 ```
 
 Creates session `myproject-1`, nine iTerm display panes, eight worker worktrees, local inventory rows, and Temporal-facing runner/MCP setup state.
@@ -46,7 +46,7 @@ lantern startwork myproject 4 --agent kimi
 If you want to launch processes without startup prompts:
 
 ```bash
-lantern startwork myproject 1 --agent claude --no-init
+lantern startwork myproject 1 --agent codex --no-init
 ```
 
 For agents that use Temporal-gated initialization, `agent-runner` waits until the execution window and MCP readiness barriers exist before delivering startup content.
@@ -72,7 +72,7 @@ http://127.0.0.1:8244
 |----------|--------------------|
 | iTerm window | One display window for `{name}-{number}` |
 | iTerm panes | One pane per role |
-| Worktrees | `.claude/worktrees/{session-id}/` |
+| Worktrees | `.lantern/worktrees/{session-id}/` |
 | Branches | `{name}-{role}-{number}` |
 | SQLite records | Local inventory, terminal targets, audit/projection rows |
 | Temporal workflows | Session, setup, message, delivery, execution-window, runner, MCP, and human-control state |
@@ -98,7 +98,7 @@ Orchestrator uses the repo root. Other roles use dedicated worktrees.
 | Error | Action |
 |-------|--------|
 | Branch already exists | [Stop the old squad](stop-a-squad.md) or pick a new slot number |
-| Worktree root exists | Clean up `.claude/worktrees/{session-id}/` or use a different slot |
+| Worktree root exists | Clean up `.lantern/worktrees/{session-id}/` or use a different slot |
 | Not inside git repo | `cd` into a directory with `.git` |
 | iTerm Python API unavailable | Enable iTerm2 Python API and run `lantern-setup-iterm` |
 | `agent-runner` not found | Install Lantern and required tooling |

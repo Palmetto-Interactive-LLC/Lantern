@@ -182,14 +182,15 @@ fn build_fixer_command(model: &ModelChoice, init: &str, pane_name: &str) -> Stri
                 super::shell_escape(init)
             )
         }
-        // Claude (and any other fallback) — same shape as the legacy grid's
-        // claude branch, but with the fixer's own picked model id.
-        _ => format!(
-            "claude --model {} --dangerously-skip-permissions --name {}{}",
-            model.model_id,
-            super::shell_escape(pane_name),
-            suffix
-        ),
+        // Fallback to Codex for any other agent choice, with the fixer's
+        // own picked model id.
+        _ => {
+            let codex_cmd = format!(
+                "codex --model {} -c 'model_reasoning_effort=\"{}\"' -c shell_environment_policy.inherit=all --dangerously-bypass-approvals-and-sandbox{}",
+                model.model_id, model.effort, suffix
+            );
+            super::codex_app_server_wrapper(pane_name, &codex_cmd)
+        }
     }
 }
 
@@ -323,7 +324,7 @@ pub async fn launch(
     let slug = branch_slug(&issue);
     let session_id = format!("{name}-fix-{slug}-{number}");
     let branch = session_id.clone();
-    let worktree_root = repo.join(".claude").join("worktrees").join(&session_id);
+    let worktree_root = repo.join(".lantern").join("worktrees").join(&session_id);
     let fixer_worktree = worktree_root.join("fixer");
 
     if fixer_worktree.exists() {

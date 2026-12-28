@@ -72,7 +72,7 @@ Get initial setup instructions and context based on the caller's role.
 |----------|----------|-------|
 | `session` | yes | Current session ID |
 | `role` | yes | Caller's role |
-| `agent` | yes | Agent CLI (`claude`, `codex`, …) |
+| `agent` | yes | Agent CLI (`codex`, `agy`, …) |
 | `team_id`, `temporal_namespace`, `task_queue`, `repo_id` | no | Optional scoping |
 
 ## Session Scope Guard

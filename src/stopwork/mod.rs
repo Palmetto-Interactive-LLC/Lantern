@@ -90,7 +90,7 @@ fn detect_session_from_cwd() -> Option<String> {
             if fname.to_str()? == "worktrees" {
                 if let Some(parent) = path.parent() {
                     let parent_name = parent.file_name()?.to_str()?;
-                    if parent_name == ".claude" || parent_name == ".codex" {
+                    if parent_name == ".lantern" || parent_name == ".codex" {
                         // The child of worktrees/ is the session folder.
                         let session_cwd = std::env::current_dir().ok()?;
                         let mut p = Some(session_cwd.as_path());
@@ -233,7 +233,7 @@ pub async fn stop_session(
 /// Order is load-bearing: a branch that is still checked out in a worktree
 /// cannot be deleted, so the worktree MUST be removed first. Applies to every
 /// agent including the orchestrator (which has its own worktree, not repo root).
-/// Only paths under `.claude/worktrees/` are touched — the repo root is never
+/// Only paths under `.lantern/worktrees/` are touched — the repo root is never
 /// removed. Returns the list of worktree paths actually removed.
 async fn cleanup_agent_worktrees(
     agents: &[crate::types::Agent],
@@ -249,8 +249,8 @@ async fn cleanup_agent_worktrees(
             continue;
         }
 
-        // Safety: only ever touch worktrees under `.claude/worktrees/`.
-        let marker = "/.claude/worktrees/";
+        // Safety: only ever touch worktrees under `.lantern/worktrees/`.
+        let marker = "/.lantern/worktrees/";
         let Some(idx) = agent.worktree_path.find(marker) else {
             continue;
         };
@@ -311,7 +311,7 @@ mod tests {
             pane_id: None,
             worktree_path: worktree_path.to_string(),
             branch: branch.to_string(),
-            agent_kind: "claude".to_string(),
+            agent_kind: "codex".to_string(),
             status: "idle".to_string(),
             last_seen_at: None,
             created_at: chrono::Utc::now(),
@@ -340,7 +340,7 @@ mod tests {
         run(&["config", "user.name", "t"]);
         run(&["commit", "-q", "--allow-empty", "-m", "seed"]);
 
-        let wroot = repo.join(".claude/worktrees/s-1");
+        let wroot = repo.join(".lantern/worktrees/s-1");
         std::fs::create_dir_all(&wroot).unwrap();
         let specs = [
             ("orchestrator", "s-1"),
@@ -367,7 +367,7 @@ mod tests {
         )
         .to_string();
         assert!(
-            !wt_out.contains(".claude/worktrees/s-1"),
+            !wt_out.contains(".lantern/worktrees/s-1"),
             "no session worktrees should remain:\n{wt_out}"
         );
 
@@ -407,7 +407,7 @@ mod tests {
                 .status()
                 .unwrap();
         }
-        let wt = repo.join(".claude/worktrees/s-2/s-ai-2");
+        let wt = repo.join(".lantern/worktrees/s-2/s-ai-2");
         std::fs::create_dir_all(wt.parent().unwrap()).unwrap();
         Git::new("git")
             .args(["worktree", "add", "-b", "s-ai-2", wt.to_str().unwrap()])

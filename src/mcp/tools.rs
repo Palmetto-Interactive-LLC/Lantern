@@ -2024,7 +2024,7 @@ mod tests {
         // worktree_path and branch are NOT NULL in the schema.
         sqlx::query(
             "INSERT INTO agents (id, session_id, role, agent_kind, worktree_path, branch, status, created_at) \
-             VALUES ('agent-rs-1', 'rstest-5', 'ai', 'claude', '/tmp/rstest', 'main', 'idle', datetime('now'))"
+             VALUES ('agent-rs-1', 'rstest-5', 'ai', 'codex', '/tmp/rstest', 'main', 'idle', datetime('now'))"
         )
         .execute(&pool)
         .await

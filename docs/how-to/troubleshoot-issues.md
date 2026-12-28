@@ -93,7 +93,7 @@ lantern stopwork <session>
 git worktree list
 git worktree prune
 git branch -D myproject-ai-1
-git worktree remove --force .claude/worktrees/<session>/myproject-ai-1
+git worktree remove --force .lantern/worktrees/<session>/myproject-ai-1
 ```
 
 ## `agent-runner` Not Found

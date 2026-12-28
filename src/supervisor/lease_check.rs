@@ -87,7 +87,7 @@ mod tests {
             pane_id: Some(format!("{}-pane", id)),
             worktree_path: format!("/tmp/{}", id),
             branch: "main".to_string(),
-            agent_kind: "claude".to_string(),
+            agent_kind: "codex".to_string(),
             status: "idle".to_string(),
             last_seen_at: Some(Utc::now()),
             created_at: Utc::now(),

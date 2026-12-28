@@ -23,7 +23,7 @@ pub struct PatternCliArgs {
 
 /// Resolve a `PatternConfig`:
 /// - `--pattern` given: fully non-interactive, errors on missing required flags.
-/// - no `--pattern`, stdin not a tty: defaults to `team + claude` (today's
+/// - no `--pattern`, stdin not a tty: defaults to `team + codex` (today's
 ///   scripted `startwork` behavior).
 /// - no `--pattern`, stdin is a tty: interactive `inquire` menus.
 pub fn resolve_pattern(args: PatternCliArgs) -> Result<PatternConfig> {
@@ -36,7 +36,7 @@ pub fn resolve_pattern(args: PatternCliArgs) -> Result<PatternConfig> {
             .agent
             .as_deref()
             .and_then(AgentKind::parse)
-            .unwrap_or(AgentKind::Claude);
+            .unwrap_or(AgentKind::Codex);
         return Ok(PatternConfig::team(agent));
     }
 
@@ -49,7 +49,7 @@ fn resolve_non_interactive(pattern: &str, args: &PatternCliArgs) -> Result<Patte
             let agent = match args.agent.as_deref() {
                 Some(raw) => AgentKind::parse(raw)
                     .with_context(|| format!("--pattern team: unknown --agent '{raw}'"))?,
-                None => AgentKind::Claude,
+                None => AgentKind::Codex,
             };
             Ok(PatternConfig::team(agent))
         }
@@ -124,7 +124,7 @@ fn resolve_interactive() -> Result<PatternConfig> {
         ),
         menu_row(
             "Executor",
-            "one executor pane guided by a quiet Fable 5 advisor",
+            "one executor pane guided by a quiet GPT 5.5 advisor",
         ),
         menu_row(
             "Simple Orchestrator",
@@ -139,14 +139,14 @@ fn resolve_interactive() -> Result<PatternConfig> {
     match select_index("Launch pattern:", pattern_rows)? {
         0 => {
             let agent_rows = vec![
-                menu_row("Claude", "Claude Code CLI"),
                 menu_row("Codex", "OpenAI Codex CLI"),
                 menu_row("Gemini", "Antigravity (agy) CLI"),
+                menu_row("Kimi", "Kimi Code CLI"),
             ];
             let agent = match select_index("Agent:", agent_rows)? {
-                1 => AgentKind::Codex,
-                2 => AgentKind::Gemini,
-                _ => AgentKind::Claude,
+                1 => AgentKind::Gemini,
+                2 => AgentKind::Kimi,
+                _ => AgentKind::Codex,
             };
             Ok(PatternConfig::team(agent))
         }
@@ -207,7 +207,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn no_pattern_flag_defaults_to_team_claude_when_not_tty() {
+    fn no_pattern_flag_defaults_to_team_codex_when_not_tty() {
         // This test always runs non-interactively (no tty in CI), so it
         // exercises the "no --pattern, non-tty" branch directly.
         let cfg = resolve_pattern(PatternCliArgs::default()).expect("resolve default");
@@ -285,7 +285,7 @@ mod tests {
             ..Default::default()
         })
         .unwrap_err();
-        assert!(err.to_string().contains("Sonnet 5 High"));
+        assert!(err.to_string().contains("GPT 5.5 High"));
     }
 
     #[test]

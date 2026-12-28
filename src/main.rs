@@ -88,7 +88,7 @@ enum Commands {
     /// Launch a new squad workspace (dumb launcher)
     ///
     /// Positional args match legacy startwork: `[name] [number] [agent]`
-    /// e.g. `startwork kimi` or `startwork m7-navi 40 claude`
+    /// e.g. `startwork kimi` or `startwork m7-navi 40 codex`
     Startwork {
         positionals: Vec<String>,
         /// Agent CLI family (overrides trailing agent arg)
@@ -118,7 +118,7 @@ enum Commands {
     Mcp,
     /// Run a headless Goose/ACP worker for a one-shot task (direct, testable dispatch)
     AcpRun {
-        /// Agent CLI family (claude | codex; others fall back to claude-acp)
+        /// Agent CLI family (codex; others fall back to codex-acp)
         #[arg(long)]
         agent: String,
         /// Squad role (orchestrator | ai | sec | doc | qa | ...)

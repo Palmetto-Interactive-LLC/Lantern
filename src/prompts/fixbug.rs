@@ -1,6 +1,6 @@
 //! Kickoff instructions injected into the `fixer` pane for `DEVORCH_PATTERN=fixbug`.
 //!
-//! Adapted from Anthropic's issue-to-pr maintainer-bot workflow: fetch and
+//! Issue-to-PR maintainer workflow: fetch and
 //! read the issue, explore before editing, implement the fix, run tests,
 //! open a PR, watch CI, address review/CI feedback deliberately (never
 //! blind-retry), get human approval via `devorch_blocker` before merging,
@@ -61,7 +61,7 @@ pub fn kickoff_instructions(issue: &IssueContext, branch: &str, repo_id: &str) -
             guess at a fix from the issue text alone — reproduce or trace the bug in the code.\n\
          3. IMPLEMENT: make the fix in this worktree, on this branch, matching existing style. Keep \
             the diff scoped to the bug — no drive-by refactors.\n\
-         4. TEST: run this repo's real test/build/lint commands (see CLAUDE.md) and make sure they \
+         4. TEST: run this repo's real test/build/lint commands (see AGENTS.md) and make sure they \
             pass before opening a PR.\n\
          5. OPEN A PR: push this branch and open a PR with `gh pr create`, describing the root cause \
             and the fix, and linking the issue.\n\
